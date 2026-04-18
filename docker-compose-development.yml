@@ -1,0 +1,38 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx-api-pkl
+    restart: unless-stopped
+    ports:
+      - "8010:80"
+    volumes:
+      - /www/wwwroot/apidev-pkl.hummatech.com/storage:/var/www/html/storage:ro
+      - ./nginx-api-pkl:/etc/nginx/conf.d
+    # networks:
+    #   - api-pkl
+    depends_on:
+      - api-pkl
+    network_mode: "host"
+
+  api-pkl:
+    image: registry.hummatech.com/products/pkl/api-pkl:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: api-pkl
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - /www/wwwroot/apidev-pkl.hummatech.com/storage:/var/www/html/storage
+    # networks:
+    #     - api-pkl
+    network_mode: "host"
+
+# networks:
+#   api-pkl:
+#     external: true
+#     name: core
+
+# volumes:
+  # pkl_storage:
